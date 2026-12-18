@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>How to use the app — Vetbook</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #ffffff;
+      --text: #1d1b20;
+      --muted: #5f5b66;
+      --accent: #6750a4;
+      --divider: #e7e0ec;
+
+      /* Страница открывается в WebView под аппбаром приложения (высота 56px)
+         и статусбаром. Верхний отступ = safe-area (статусбар/вырез) + высота
+         аппбара + визуальный зазор, чтобы контент не уезжал под аппбар.
+         Фолбэк 24px для платформ, где safe-area-inset не приходит.
+         Одно значение и для паддинга body, и для остановки прокрутки на
+         якоре, чтобы они не разъезжались. */
+      --app-top-offset: calc(env(safe-area-inset-top, 24px) + 56px + 24px);
+
+      /* Переход по якорю прокручивает цель к верху вьюпорта, а верх вьюпорта
+         в WebView находится под аппбаром — паддинг body тут не помогает, он
+         работает только в позиции скролла 0. scroll-padding-top опускает
+         точку остановки, чтобы заголовок раздела остался видимым. */
+      scroll-padding-top: var(--app-top-offset);
+      scroll-behavior: smooth;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      :root { scroll-behavior: auto; }
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1b1e23;
+        --text: #c9cbcf;
+        --muted: #9297a3;
+        --accent: #1aa7c0;
+        --divider: #3d4452;
+      }
+    }
+    /* Явная тема из приложения: страница открывается с параметром
+       ?theme=dark|light, скрипт ниже выставляет data-theme на <html>.
+       Селекторы с атрибутом специфичнее :root, поэтому побеждают
+       системную media query. Без параметра — системная тема. */
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --bg: #ffffff;
+      --text: #1d1b20;
+      --muted: #5f5b66;
+      --accent: #6750a4;
+      --divider: #e7e0ec;
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #1b1e23;
+      --text: #c9cbcf;
+      --muted: #9297a3;
+      --accent: #1aa7c0;
+      --divider: #3d4452;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0 auto;
+      /* Верхний отступ — --app-top-offset, см. :root. */
+      padding: var(--app-top-offset) 20px calc(env(safe-area-inset-bottom, 0px) + 48px);
+      max-width: 700px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+    }
+    h1 { font-size: 1.6em; line-height: 1.3; margin: 0 0 4px; }
+    h2 { font-size: 1.2em; margin: 32px 0 8px; }
+    h3 { font-size: 1.05em; margin: 24px 0 4px; }
+    p, li { margin: 8px 0; }
+    ul { padding-left: 22px; }
+    a { color: var(--accent); }
+    .meta { color: var(--muted); font-size: 0.9em; margin-bottom: 24px; }
+    hr { border: none; border-top: 1px solid var(--divider); margin: 24px 0; }
+    .note {
+      border-left: 3px solid var(--accent);
+      padding: 4px 0 4px 14px;
+      margin: 16px 0;
+      color: var(--muted);
+    }
+    .toc { margin: 24px 0 8px; }
+    .toc ul { margin: 4px 0; }
+  </style>
+  <script>
+    (function () {
+      var theme = new URLSearchParams(location.search).get('theme');
+      if (theme === 'dark' || theme === 'light') {
+        document.documentElement.dataset.theme = theme;
+      }
+    })();
+  </script>
+</head>
+<body>
+  <h1>How to use the Vetbook app</h1>
+  <p class="meta">App version 1.0.0</p>
+
+  <p>Vetbook is a handy journal for veterinary professionals. The app helps you
+    keep track of clients and pets, schedule appointments and record procedures,
+    vaccinations and prescriptions.</p>
+
+  <nav class="toc">
+    <strong>Contents</strong>
+    <ul>
+      <li><a href="#about">About the app</a></li>
+      <li><a href="#start">Getting started</a></li>
+      <li><a href="#safety">Your data and action confirmations</a></li>
+      <li><a href="#tab-clients">The Clients screen</a></li>
+      <li><a href="#tab-schedule">The Schedule screen</a></li>
+      <li><a href="#tab-journal">The Journal screen</a></li>
+      <li><a href="#tab-settings">The Settings screen</a></li>
+    </ul>
+  </nav>
+
+  <h2 id="about">About the app</h2>
+  <p>The app stores client and pet records, appointments and photos on your phone.
+    You can export your data and import it on another phone.</p>
+
+  <h2 id="start">Getting started</h2>
+  <p>To start recording appointments, first add a client and their pet.
+    When you first open the app, you can add a client, create a demo client
+    with two pets or skip this step and add a client later on the
+    <a href="#tab-clients">Clients</a> screen.</p>
+  <p>You may need additional details to complete a profile, such as the pet's
+    species and breed. You can add these while creating the profile or in
+    advance under <strong>Settings → Dictionaries</strong>.</p>
+
+  <h2 id="safety">Your data and action confirmations</h2>
+  <div class="note">
+    <p>⚠️ Your records and photos are stored on your phone, so please be careful when deleting
+      records or uninstalling the app from your phone. Just in case, back up your data from time to time.</p>
+  </div>
+  <p>We've taken care to make sure you don't delete your data by accident.</p>
+  <p>Every sensitive action in the app requires your confirmation: deleting a
+    record, completing an appointment, leaving
+    an editing screen with unsaved changes. In such cases the app shows an extra
+    window where you need to confirm the action. This mechanism is meant for
+    deleting smaller amounts of data.</p>
+
+  <h3>Deleting a pet</h3>
+  <p>Deleting a pet profile also deletes that pet's logs and files. You can restore them
+    only from a backup.</p>
+  <p>That is why deletion takes several steps:</p>
+  <ul>
+    <li>first the app shows a bottom panel asking whether you really want to delete
+      the pet;</li>
+    <li>if you confirm, another panel appears where you have to enter a deletion
+      code. The data is deleted only after the correct code is entered.</li>
+  </ul>
+
+  <h3>Deleting a client</h3>
+  <p>Deleting a client profile also deletes all records for that client,
+    including pet profiles and appointments. You can restore these records
+    only from a backup.</p>
+
+  <h3>Uninstalling the app</h3>
+  <p>Uninstalling the app deletes all your data. Make sure you have a backup
+    before you uninstall it.</p>
+
+  <h2 id="tab-clients">The Clients screen</h2>
+  <p>This is the main screen for working with clients and pets. Here you can:</p>
+  <ul>
+    <li>add new clients;</li>
+    <li>search for clients by name or phone number;</li>
+    <li>add new pets;</li>
+    <li>work with pet profiles;</li>
+    <li>schedule and view a client's appointments.</li>
+  </ul>
+
+  <h3>Client profile</h3>
+  <p>In the top menu, choose <strong>Add client</strong>. Enter the last name,
+    first name and phone number. You can select a phone number from your contacts.
+    If you like, add a patronymic, address and notes. Tap <strong>Save</strong>.</p>
+  <p>Open the client's profile and tap <strong>Add pet</strong>. Enter the pet's
+    name, date of birth, species and breed. The client will already be selected
+    as the owner.</p>
+
+  <h3>Importing clients</h3>
+  <p>If you already have a list of clients, choose <strong>Import clients</strong>
+    in the top menu. Check the column headings against the example file.
+    Enter the last name, first name and phone number for each client.</p>
+  <p>Choose an Excel file (.xlsx, first sheet) or CSV file (UTF-8, comma or
+    semicolon) up to 64 MB. Only new clients will be added. If the full name and
+    phone number match, the row is skipped. Existing profiles, pets and appointments
+    stay unchanged.</p>
+
+  <h3>Pet profile</h3>
+  <p>The profile holds all the data about a pet. You can always edit that data —
+    look for the buttons in the top bar of the screen, next to its title.</p>
+  <p>Editing mode gives you extra options:</p>
+  <ul>
+    <li>change the owner;</li>
+    <li>add a date of death.</li>
+  </ul>
+  <p>Once the profile is created, you can start adding:</p>
+  <ul>
+    <li>a photo gallery for the pet profile;</li>
+    <li>the pet's weight.</li>
+  </ul>
+  <p>Open the <strong>Appointment journal</strong> to see the procedures and
+    prescriptions recorded for this pet.</p>
+
+  <h3>Notes</h3>
+  <p>We recommend writing down everything important in the notes, so you can find
+    the information you need quickly.</p>
+
+  <h3>Photo gallery</h3>
+  <p>Here you can add extra photos of your pet — up to 20 photos per record.</p>
+  <p>Photos are saved in the app's internal storage. Don't forget to set up how
+    photos are saved in
+    <strong>Settings → Database and Files → File Sizes</strong>.</p>
+  <p>From the photo gallery you can share a photo or save it from the app's storage
+    to your phone's own gallery.</p>
+
+  <h3>Weight log</h3>
+  <p>Add weigh-ins here. All weigh-in data is kept in this log, and the most recent
+    weight is shown in the pet profile.</p>
+  <p>All weigh-in records can be edited and deleted.</p>
+  <p>To build a chart, you need at least two weight entries for the selected period.</p>
+
+  <h2 id="tab-schedule">The Schedule screen</h2>
+  <p>Here you can view appointments for the selected day and schedule new ones.
+    To schedule an appointment, tap <strong>+</strong> and choose the client,
+    date and time. If you like, enter the appointment address and add notes.
+    Tap <strong>Save</strong>.</p>
+  <p>Until you add a procedure, you can reschedule or cancel the appointment.
+    Open it and tap <strong>Reschedule appointment</strong> or
+    <strong>Cancel appointment</strong>.
+    If you cancel, specify who cancelled the appointment and add a comment.</p>
+
+  <h3>Appointment</h3>
+  <p>Tap <strong>Add record</strong>, choose Vaccination or Other and select the pets
+    that received the procedure. For a vaccination, choose the medication and enter
+    the batch number and expiry date. For another procedure, enter its name.</p>
+  <p>Enter the cost of the procedure. If it was free, enter zero. Choose the currency
+    when adding the first record. It applies to the whole appointment.</p>
+  <p>Once the record is saved, you can:</p>
+  <ul>
+    <li>add photos to it;</li>
+    <li>fill in a prescription list with medications.</li>
+  </ul>
+  <p>On the procedure card you'll find a button for creating a prescription list and
+    a button for adding photo documents to this record. Photos work the same way as
+    described in the Photo gallery section above.</p>
+
+  <h3>Prescription list</h3>
+  <p>Tap <strong>Add prescription list</strong> on the procedure card —
+    the <strong>Add prescription</strong> screen opens.</p>
+  <p>Choose a medication. The <strong>Directions for use</strong> field is pre-filled with
+    the data from the "Directions for use" field of the medication you selected —
+    you can change it however you need.</p>
+  <p>Fill in the whole form. Once you've chosen a medication, an
+    <strong>Add another medication</strong> button appears below its form. Add as
+    many medications as you need and tap <strong>Save</strong>.</p>
+  <p>Entries in a prescription list can be edited and deleted, and new ones can be
+    added.</p>
+
+  <h3>Export PDF</h3>
+  <p>Tap <strong>Export PDF</strong> to create a report for the appointment.
+    Review the report and, if everything looks correct, send it to the client.</p>
+
+  <h3>Completing an appointment</h3>
+  <p>Check the records and the total cost, tap <strong>Complete appointment</strong>
+    and confirm. The completed appointment appears in the general journal.
+    You can still edit prescriptions after completing the appointment.</p>
+
+  <h2 id="tab-journal">The Journal screen</h2>
+  <p>Choose the period you want to view.</p>
+
+  <h3>General journal</h3>
+  <p>Here you can see completed appointments for the selected period.
+    The app totals income separately for each currency. If a procedure
+    covers several pets, its cost is counted once.</p>
+
+  <h3>Vaccination journal</h3>
+  <p>Here you can see vaccinations for the selected period. Each vaccination
+    appears as a separate record, even when several pets were vaccinated
+    at the same appointment.</p>
+
+  <h3>Export PDF</h3>
+  <p>Tap <strong>Export PDF</strong>, check the document on the
+    <strong>PDF preview</strong> screen and tap <strong>Share</strong>.
+    You can also export a PDF from an appointment marked In progress or Completed.</p>
+
+  <h2 id="tab-settings">The Settings screen</h2>
+
+  <h3>Dictionaries</h3>
+  <p>To use all the app's features, you'll need to fill in the dictionaries.
+    You can add entries in advance or as you need them while using the app.</p>
+  <p>The dictionaries come with some basic entries. You can delete the ones
+    you don't need and add your own.</p>
+  <p><strong>Animal Species and Breeds</strong> — a standard list that needs no further
+    explanation.</p>
+  <p><strong>Medications</strong> — add the medications you use for vaccinations
+    and prescribe for pets. You can add and edit medication categories.
+    The built-in Vaccines category cannot be renamed or deleted.</p>
+  <p>To add medications from a file, choose <strong>Import medications</strong>.
+    Only the medication name is required. Copy the category ID into the
+    Category ID column or leave it blank to assign a category later.
+    Only new medications will be added. Existing entries will stay unchanged.</p>
+  <div class="note">
+    <p>⚠️ Cleaning up the list permanently deletes all unused medications,
+      including those added manually.</p>
+  </div>
+
+  <h3>Report settings</h3>
+  <p>Under <strong>General settings</strong>, enter the doctor's full name,
+    phone number, clinic name and address. These details are used in PDF reports.</p>
+
+  <h3>App Settings</h3>
+  <p>Here you can pick the theme that suits you best — there are several light and
+    several dark themes.</p>
+  <p>The interface language is changed here too. Changing the language changes only
+    the interface: all the records in the database stay in the language they were
+    originally added in.</p>
+  <p>You can also change the app icon, hide tab labels and choose the units
+    for weight — kilograms or pounds.</p>
+  <p><strong>Currencies.</strong> Choose a primary currency for new appointments. If you
+    use several currencies, add them from the catalog to <strong>My currencies</strong>.
+    A currency used in appointments cannot be removed.</p>
+
+  <h3>Database and Files</h3>
+  <p><strong>Data Export.</strong> Export lets you move your data to another phone,
+    or simply keep a backup just in case.</p>
+  <p><strong>Data Import.</strong> Import lets you restore the data from your
+    backup. If you haven't exported your data for a long time, make sure you have
+    the latest version of the app installed.</p>
+  <div class="note">
+    <p>ℹ️ The phone where you restore the data from a backup must have the same
+      version of the app as the phone where you made the backup (the export).</p>
+    <p>⚠️ Import replaces the database and all files with data from the export
+      archive. If you already have records on this phone, save a separate backup first.</p>
+  </div>
+  <p><strong>File Sizes.</strong> Here you can set the size and quality used when
+    photos are saved inside the app. The larger the size and the higher the
+    quality, the more space the app takes up on your phone.</p>
+
+  <h3>The App section</h3>
+  <p><strong>Privacy Policy</strong> — here you can read the privacy policy.</p>
+  <p><strong>Feedback.</strong> It matters a lot to us that the app is convenient to
+    use. Tell us what you liked, what is missing, or what doesn't work as it
+    should. We'd be glad to make the app better!</p>
+  <p>There is also a detailed guide on how to report a problem or request a new
+    feature. Once you've read it, follow the link to put together a detailed
+    report.</p>
+  <p><strong>About the App</strong> — here you can see the current version of the
+    app and a link to its developer.</p>
+  <p><strong>Data processing.</strong> You can turn each of these settings on or off
+    independently.</p>
+  <ul>
+    <li><strong>Send error reports</strong> helps the developer find and fix problems
+      when the app crashes or something goes wrong.</li>
+    <li><strong>Send usage statistics</strong> helps the developer understand which
+      features people use by recording which screens they open and which buttons they tap.</li>
+  </ul>
+
+  <hr>
+  <p class="meta">Vetbook — a journal for veterinary professionals.</p>
+</body>
+</html>
